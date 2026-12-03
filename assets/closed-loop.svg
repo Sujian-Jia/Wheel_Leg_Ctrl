@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 565" role="img" aria-labelledby="title desc">
+  <title id="title">Wheel-legged Hero balance controller</title>
+  <desc id="desc">Steering and leg coordination correct the two LQR outputs. The support PID and feedforward provide axial force. VMC maps the virtual leg effort to joint torque. Sensor feedback closes the loop.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7.8" refY="4" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#111"/></marker>
+    <style>
+      .blk,.sum{fill:#fff;stroke:#111;stroke-width:1.6}
+      .wire{fill:none;stroke:#111;stroke-width:1.6;stroke-linejoin:miter;marker-end:url(#arrow)}
+      text{fill:#111;font:20px 'Times New Roman',serif}
+      .label{text-anchor:middle}
+      .block-label{font:19px Arial,sans-serif}
+      .signal{font-style:italic}.sub{font-size:70%;baseline-shift:sub}
+    </style>
+  </defs>
+  <rect width="1040" height="565" fill="#fff"/>
+  <g>
+    <rect class="blk" x="575" y="22" width="223" height="112"/>
+    <text class="label block-label" x="686.5" y="72">Wheel-legged</text>
+    <text class="label block-label" x="686.5" y="98">robot</text>
+    <rect class="blk" x="800" y="225" width="188" height="114"/>
+    <text class="label block-label" x="894" y="276">State estimator</text>
+    <text class="label block-label" x="894" y="302">IMU EKF + encoders</text>
+    <path class="wire" d="M798 78H894V225"/>
+    <text class="signal" x="847" y="67">y</text>
+
+    <rect class="blk" x="404" y="253" width="268" height="86"/>
+    <text class="label block-label" x="538" y="282">LQR</text>
+    <text class="label signal" x="538" y="314">u = K(L, q)(x<tspan class="sub">r</tspan> − x̂)</text>
+    <path class="wire" d="M800 282H672"/>
+    <text class="signal" x="725" y="270">L, x̂</text>
+    <path class="wire" d="M515 221V253"/>
+    <text class="signal" x="510" y="211">q</text>
+    <path class="wire" d="M615 221V253"/>
+    <text class="signal" x="608" y="211">x<tspan class="sub">r</tspan></text>
+
+    <rect class="blk" x="404" y="145" width="268" height="42"/>
+    <text class="label block-label" x="538" y="172">Steering feedback</text>
+    <path class="wire" d="M998 166H762"/>
+    <text class="signal" x="933" y="152">ψ<tspan class="sub">r</tspan></text>
+    <path class="wire" d="M800 247H748V180"/>
+    <text class="signal" x="769" y="237">ψ̂</text>
+    <path class="wire" d="M734 166H672"/>
+    <circle class="sum" cx="748" cy="166" r="14"/>
+    <text class="label" x="748" y="173">Σ</text>
+    <text x="728" y="199">−</text>
+    <path class="wire" d="M404 166H316V133H234"/>
+    <path class="wire" d="M404 267H220V147"/>
+    <text class="signal" x="337" y="255">T<tspan class="sub">w</tspan></text>
+    <path class="wire" d="M206 133H167V96H575"/>
+    <text class="signal" x="398" y="83">τ<tspan class="sub">w</tspan></text>
+    <circle class="sum" cx="220" cy="133" r="14"/>
+    <text class="label" x="220" y="140">Σ</text>
+
+    <rect class="blk" x="61" y="267" width="121" height="111"/>
+    <text class="label block-label" x="121.5" y="315">Virtual model</text>
+    <text class="label block-label" x="121.5" y="341">control</text>
+    <path class="wire" d="M61 295H24V53H575"/>
+    <text class="signal" x="398" y="41">τ<tspan class="sub">j</tspan></text>
+    <path class="wire" d="M404 313H259"/>
+    <text class="signal" x="344" y="300">T<tspan class="sub">p</tspan></text>
+    <path class="wire" d="M231 313H182"/>
+    <circle class="sum" cx="245" cy="313" r="14"/>
+    <text class="label" x="245" y="320">Σ</text>
+    <rect class="blk" x="404" y="366" width="268" height="42"/>
+    <text class="label block-label" x="538" y="393">Leg-angle coordination</text>
+    <path class="wire" d="M800 320H748V387H672"/>
+    <text class="signal" x="690" y="371">θ<tspan class="sub">L</tspan>, θ<tspan class="sub">R</tspan></text>
+    <path class="wire" d="M404 387H245V327"/>
+
+    <rect class="blk" x="404" y="456" width="268" height="58"/>
+    <text class="label block-label" x="538" y="491">Leg length and roll PID</text>
+    <path class="wire" d="M998 485H762"/>
+    <text class="signal" x="890" y="472">L<tspan class="sub">r</tspan>, φ<tspan class="sub">r</tspan></text>
+    <path class="wire" d="M870 339V439H748V471"/>
+    <text class="signal" x="789" y="426">L, φ̂</text>
+    <text x="725" y="460">−</text>
+    <path class="wire" d="M734 485H672"/>
+    <circle class="sum" cx="748" cy="485" r="14"/>
+    <text class="label" x="748" y="492">Σ</text>
+    <path class="wire" d="M404 485H259"/>
+    <path class="wire" d="M231 485H121V378"/>
+    <text class="signal" x="92" y="450">F</text>
+    <path class="wire" d="M245 545V499"/>
+    <text class="signal" x="258" y="541">F<tspan class="sub">ff</tspan></text>
+    <circle class="sum" cx="245" cy="485" r="14"/>
+    <text class="label" x="245" y="492">Σ</text>
+  </g>
+</svg>

@@ -1,0 +1,10 @@
+_private/
+Hero_Private_*.h
+*.[od]
+*.axf
+*.hex
+*.bin
+*.uvoptx
+*.uvguix.*
+Objects/
+Listings/
