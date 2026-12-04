@@ -39,10 +39,10 @@
 
 ### 氮气弹簧前馈
 
-我为氮气弹簧设计了两条三次拟合曲线，左右腿分别拟合。输入是当前腿长 $L_i$ 对应的归一化压缩量 $r_i$。
+我为氮气弹簧设计了两条三次拟合曲线，左右腿分别拟合。输入是当前腿长 $L_i$ 对应的归一化压缩量 $r_i$，下标 $i$ 表示左腿或右腿。
 
 $$
-r_i = \operatorname{clip}\!\left(\frac{L_{\max}-L_i}{L_{\max}-L_{\min}},\,0,\,1\right), \qquad i\in\{\mathrm{L},\mathrm{R}\}.
+r_i = \min\left(1,\max\left(0,\frac{L_{\max}-L_i}{L_{\max}-L_{\min}}\right)\right)
 $$
 
 $$
@@ -52,7 +52,7 @@ F_{s,i}(r_i) &= a_{F,i}r_i^3+b_{F,i}r_i^2+c_{F,i}r_i+d_{F,i},\\
 \end{aligned}
 $$
 
-$F_{s,i}$ 加在 VMC 前的腿轴向力上。$\Delta T_{f,i}$ 是前关节几何补偿的修正项，后关节使用几何补偿。关节补偿在 VMC 解算之后按电机方向叠加。弹簧模型也用于修正关节扭矩反馈，再由连杆反解估算轴向力，供离地判断使用。左右腿使用各自的拟合系数，实车标定值留在队内工程。实现见 [`Chassis_Spring_Former_Input_Calc`](Application/ModuleLayer/Chassis.c#L1109) 和 [`Chassis_Torque_Cal`](Application/ModuleLayer/Chassis.c#L3387)。
+两条拟合曲线分别给出加在 VMC 前的弹簧轴向力和前关节几何补偿的修正量。后关节使用几何补偿。关节补偿在 VMC 解算之后按电机方向叠加。弹簧模型也用于修正关节扭矩反馈，再由连杆反解估算轴向力，供离地判断使用。左右腿使用各自的拟合系数，实车标定值留在队内工程。实现见 [`Chassis_Spring_Former_Input_Calc`](Application/ModuleLayer/Chassis.c#L1109) 和 [`Chassis_Torque_Cal`](Application/ModuleLayer/Chassis.c#L3387)。
 
 ## 署名
 
