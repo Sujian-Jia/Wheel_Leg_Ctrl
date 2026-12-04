@@ -75,7 +75,7 @@
     <text class="label block-label" x="538" y="475">Roll PID → length reference</text>
     <text class="label block-label" x="538" y="500">Length / rate PID</text>
     <path class="wire" d="M998 496H672"/>
-    <text class="signal" x="883" y="485">L<tspan class="sub">r</tspan>, φ<tspan class="sub">r</tspan></text>
+    <text class="signal" x="815" y="485">L<tspan class="sub">r</tspan>, φ<tspan class="sub">r</tspan></text>
     <path class="wire" d="M870 339V437H744V466H672"/>
     <text class="signal" x="777" y="426">L, L̇, φ̂</text>
     <path class="wire" d="M404 485H259"/>
