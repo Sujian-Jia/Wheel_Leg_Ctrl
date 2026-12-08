@@ -49,7 +49,7 @@ $$
 q=\min\left(1,\max\left(0,\frac{n}{N_{\max}}\right)\right),\qquad M(q)=M_0+n\cdot m_p
 $$
 
-质心相对髋关节转轴的偏移在空仓与满仓两点之间按 $q$ 插值：纵向偏移 $c_x$ 向前为正，竖向偏移 $c_z$ 向上为正；
+质心相对髋关节转轴的偏移在空仓与满仓两点之间按 $q$ 插值：纵向偏移 $c_x$ 向前为正，竖向偏移 $c_z$ 向上为正。
 
 $$
 \begin{aligned}
