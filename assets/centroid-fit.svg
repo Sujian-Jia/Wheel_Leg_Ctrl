@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 640" role="img" aria-labelledby="title desc">
   <title id="title">Payload center of mass and gain schedule</title>
-  <desc id="desc">Panel (a): side view of the wheel-legged Hero at static equilibrium. The body weight acts at the payload dependent center of mass, the leg weight acts at half leg length, and the leg leans by the equilibrium angle so that the combined center of mass projects onto the wheel contact. The hip carries the static torque. Panel (b): the offline to on-board chain. Sample the envelope of leg length and payload ratio, linearize at the equilibrium point, solve the Riccati equation, fit eight coefficients per gain entry, and evaluate the fit in the controller.</desc>
+  <desc id="desc">Panel (a): side view of the wheel-legged Hero at static equilibrium. The body weight acts at the payload dependent center of mass, the leg weight acts at half leg length, and the leg leans back by the equilibrium angle so that the combined center of mass projects onto the wheel contact. The hip carries the static torque. Panel (b): the offline to on-board chain. Sample the envelope of leg length and payload ratio, linearize at the equilibrium point, solve the Riccati equation, fit eight coefficients per gain entry, and evaluate the fit in the controller.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 8 8" refX="7.6" refY="4" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#111"/></marker>
     <marker id="tick" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="4.6" markerHeight="4.6" orient="auto"><path d="M3 0H5V8H3Z" fill="#111"/></marker>
@@ -31,53 +31,54 @@
       <path d="M58 561L49 570M84 561L75 570M110 561L101 570M136 561L127 570M162 561L153 570M188 561L179 570M214 561L205 570M240 561L231 570M266 561L257 570M292 561L283 570M318 561L309 570M344 561L335 570M370 561L361 570M396 561L387 570M422 561L413 570M448 561L439 570"/>
     </g>
 
-    <line class="dash" x1="210" y1="86" x2="210" y2="556"/>
-    <circle class="body" cx="210" cy="512" r="48"/>
-    <circle cx="210" cy="512" r="3.4" fill="#111"/>
-    <circle cx="210" cy="560" r="3.6" fill="#111"/>
+    <line class="dash" x1="235" y1="296" x2="235" y2="556"/>
+    <circle class="body" cx="235" cy="512" r="48"/>
+    <circle cx="235" cy="512" r="3.4" fill="#111"/>
+    <circle cx="235" cy="560" r="3.6" fill="#111"/>
 
-    <line x1="280" y1="238" x2="210" y2="512" stroke="#111" stroke-width="2.2"/>
-    <circle cx="245" cy="375" r="4" fill="#111"/>
+    <line x1="165" y1="230" x2="235" y2="512" stroke="#111" stroke-width="2.2"/>
+    <circle cx="200" cy="371" r="4" fill="#111"/>
 
-    <rect class="body" x="170" y="100" width="220" height="110" rx="5"/>
-    <line x1="280" y1="210" x2="280" y2="233" stroke="#111" stroke-width="2.2"/>
-    <circle cx="280" cy="238" r="5" fill="#fff" stroke="#111" stroke-width="1.6"/>
+    <rect class="body" x="55" y="94" width="220" height="106" rx="5"/>
+    <line x1="165" y1="200" x2="165" y2="225" stroke="#111" stroke-width="2.2"/>
+    <circle cx="165" cy="230" r="5" fill="#fff" stroke="#111" stroke-width="1.6"/>
 
-    <line class="dash" x1="280" y1="108" x2="280" y2="204"/>
-    <line class="dash" x1="284" y1="158" x2="358" y2="158"/>
-    <circle cx="309" cy="158" r="5.5" fill="#fff" stroke="#111" stroke-width="1.6"/>
-    <circle cx="352" cy="158" r="5.5" fill="#111"/>
+    <line class="dash" x1="165" y1="102" x2="165" y2="196"/>
+    <line class="dash" x1="169" y1="156" x2="219" y2="156"/>
+    <circle cx="181" cy="156" r="5.5" fill="#fff" stroke="#111" stroke-width="1.6"/>
+    <circle cx="215" cy="156" r="5.5" fill="#111"/>
 
-    <path d="M316 146H345" stroke="#111" stroke-width="1.2" marker-end="url(#arrow)"/>
-    <text class="mid small" x="330" y="138"><tspan class="sym">q</tspan>: 0 → 1</text>
+    <path d="M188 144H208" stroke="#111" stroke-width="1.2" marker-end="url(#arrow)"/>
+    <text class="mid small" x="198" y="136"><tspan class="sym">q</tspan>: 0 → 1</text>
 
-    <path class="dim" d="M280 192H352"/>
-    <text class="mid small" x="316" y="186"><tspan class="sym">c</tspan><tspan class="sub">x</tspan>(<tspan class="sym">q</tspan>)</text>
+    <path class="dim" d="M165 186H215"/>
+    <text class="mid small" x="190" y="180"><tspan class="sym">c</tspan><tspan class="sub">x</tspan>(<tspan class="sym">q</tspan>)</text>
 
-    <path class="lead" d="M352 164V212"/>
-    <path class="wire" d="M352 212V300"/>
-    <text x="360" y="252"><tspan class="sym">M</tspan>(<tspan class="sym">q</tspan>)<tspan class="sym"> g</tspan></text>
+    <path class="lead" d="M215 162V204"/>
+    <path class="wire" d="M215 204V292"/>
+    <text x="223" y="268"><tspan class="sym">M</tspan>(<tspan class="sym">q</tspan>)<tspan class="sym"> g</tspan></text>
 
-    <path class="lead" d="M245 381V396"/>
-    <path class="wire" d="M245 396V450"/>
-    <text x="253" y="432"><tspan class="sym">m</tspan><tspan class="sub">l</tspan><tspan class="sym"> g</tspan></text>
+    <path class="lead" d="M200 377V392"/>
+    <path class="wire" d="M200 392V430"/>
+    <text x="192" y="412" text-anchor="end"><tspan class="sym">m</tspan><tspan class="sub">l</tspan><tspan class="sym"> g</tspan></text>
+
+    <path d="M165 206A22 22 0 0 1 187 228" fill="none" stroke="#111" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="159" y="268" text-anchor="end"><tspan class="sym">T</tspan><tspan class="sub">p,eq</tspan></text>
+
+    <path d="M235 432A80 80 0 0 0 215.7 434.4" fill="none" stroke="#111" stroke-width="1.4" marker-end="url(#arrow)"/>
+    <text x="209" y="452" text-anchor="end"><tspan class="sym">θ</tspan><tspan class="sub">eq</tspan></text>
+
+    <text x="197" y="330"><tspan class="sym">L</tspan></text>
 
     <g stroke="#111" stroke-width="1.2" fill="none">
-      <circle cx="210" cy="250" r="7.5"/>
-      <path d="M210 242.5A7.5 7.5 0 0 1 217.5 250L210 250Z" fill="#111" stroke="none"/>
-      <path d="M210 257.5A7.5 7.5 0 0 1 202.5 250L210 250Z" fill="#111" stroke="none"/>
+      <circle cx="235" cy="330" r="7.5"/>
+      <path d="M235 322.5A7.5 7.5 0 0 1 242.5 330L235 330Z" fill="#111" stroke="none"/>
+      <path d="M235 337.5A7.5 7.5 0 0 1 227.5 330L235 330Z" fill="#111" stroke="none"/>
     </g>
-    <text x="199" y="255" text-anchor="end"><tspan class="sym">c</tspan><tspan class="sub">g</tspan></text>
-    <text class="tiny" x="396" y="106"><tspan class="sym">φ</tspan> = 0</text>
+    <text x="245" y="336"><tspan class="sym">c</tspan><tspan class="sub">g</tspan></text>
 
-    <path d="M280 212A26 26 0 0 1 306 238" fill="none" stroke="#111" stroke-width="1.5" marker-end="url(#arrow)"/>
-    <text class="mid small" x="304" y="268"><tspan class="sym">T</tspan><tspan class="sub">p,eq</tspan></text>
-
-    <path d="M210 432A80 80 0 0 1 229.8 434.5" fill="none" stroke="#111" stroke-width="1.4" marker-end="url(#arrow)"/>
-    <text x="203" y="450" text-anchor="end"><tspan class="sym">θ</tspan><tspan class="sub">eq</tspan></text>
-
-    <text x="262" y="330"><tspan class="sym">L</tspan></text>
-    <text class="mid tiny" x="210" y="584">contact</text>
+    <text class="tiny" x="280" y="106"><tspan class="sym">φ</tspan> = 0</text>
+    <text class="mid tiny" x="235" y="584">contact</text>
 
     <text class="mid small" x="260" y="614"><tspan class="sym">ΣM</tspan><tspan class="sub">contact</tspan> = 0 &#8658; <tspan class="sym">M g</tspan>(<tspan class="sym">L</tspan> sin<tspan class="sym">θ</tspan><tspan class="sub">eq</tspan> + <tspan class="sym">c</tspan><tspan class="sub">x</tspan>) + ½<tspan class="sym">m</tspan><tspan class="sub">l</tspan><tspan class="sym"> g L</tspan> sin<tspan class="sym">θ</tspan><tspan class="sub">eq</tspan> = 0</text>
   </g>
