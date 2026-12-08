@@ -27,7 +27,7 @@
 原板 `.ioc`、`main.c` 与外设初始化、FreeRTOS 配置、电机和 IMU 接口及实车参数在队内工程。公开版可以在 Keil 中浏览源码，编译烧录需要这些文件。
 
 - [`Chassis.c`](Application/ModuleLayer/Chassis.c) 处理控制模式、跳跃和台阶状态机。
-- [`Straight_Leg_Calc.c`](Application/SolvingLayer/Straight_Leg_Calc.c) 计算 LQR 的轮扭矩和虚拟腿力矩，近似质心随弹丸余量变化。[`Straight_Instance.c`](Application/ParameterLayer/Straight_Instance.c) 切换增益档，[`Link_Calc.c`](Application/SolvingLayer/Link_Calc.c) 将虚拟腿力矩和支撑力换算成关节扭矩。
+- [`Straight_Leg_Calc.c`](Application/SolvingLayer/Straight_Leg_Calc.c) 计算 LQR 的轮扭矩和虚拟腿力矩，按腿长和弹丸余量求增益，见[质心与载荷拟合](#质心与载荷拟合)。[`Straight_Instance.c`](Application/ParameterLayer/Straight_Instance.c) 切换增益档，[`Link_Calc.c`](Application/SolvingLayer/Link_Calc.c) 将虚拟腿力矩和支撑力换算成关节扭矩。
 - [`LaserRanging_kalman.c`](Application/DeviceLayer/LaserRanging_kalman.c) 用左右测距和车速做线性 KF，给自动跳跃提供距离估计。姿态 EKF 在原 IMU 模块里。
 - [`Chassis_Roll_Height_MPC.c`](Application/SolvingLayer/Chassis_Roll_Height_MPC.c) 是默认关闭的支撑力求解器。启用且结果有效时，MPC 替代滚转和腿长的 PID 反馈，沿用同一套前馈与 VMC。
 
@@ -36,6 +36,76 @@
 [![底盘控制闭环](assets/closed-loop.svg)](assets/closed-loop.svg)
 
 转向反馈修正轮扭矩，双腿同步修正虚拟腿力矩。LQR 的增益随腿长 $L$、归一化弹丸余量 $q$ 和当前增益档 $m$ 调整。图中采用默认 PID 路径。滚转 PID 修正左右腿长参考，腿长和腿速两级 PID 产生轴向力。常用接地分支中，轴向力还加上重力、侧向惯性和弹簧前馈，再与虚拟腿力矩一起送入 VMC。模式和离地状态会改变力矩分配及前馈叠加。
+
+### 质心与载荷拟合
+
+弹丸装载量变化会同时改变机体质量和质心位置，而 LQR 的增益与静态平衡点都按「机体质量集中在质心」建模。载荷比例因此和腿长一样，成为需要显式调度的变量。
+
+[![质心与载荷拟合：静态平衡受力图，以及从离线增益样本到板上八项拟合的流程](assets/centroid-fit.svg)](assets/centroid-fit.svg)
+
+设单发弹丸质量 $m_p$、满载数量 $N_{\max}$、当前余弹 $n$、空仓机体质量 $M_0$，归一化余弹与机体总质量为
+
+$$
+q=\min\left(1,\max\left(0,\frac{n}{N_{\max}}\right)\right),\qquad M(q)=M_0+n\,m_p
+$$
+
+质心相对髋关节转轴的偏移在空仓与满仓两点之间按 $q$ 插值，$c_x$ 向前为正，$c_z$ 向上为正：
+
+$$
+\begin{aligned}
+c_x(q)&=c_{x,0}+q\left(c_{x,1}-c_{x,0}\right)\\
+c_z(q)&=c_{z,0}+q\left(c_{z,1}-c_{z,0}\right)
+\end{aligned}
+$$
+
+两点插值对应弹丸在弹仓内沿纵向依次消耗的假设，两个端点的质心由 SolidWorks 质量属性给出。
+
+#### 静态平衡点
+
+机体 pitch 参考为 0。取轮地接触点为矩心，接触力过矩心，不产生力矩。腿的等效质量 $m_l$ 按质心位于腿长中点处理。腿相对竖直方向前倾 $\theta$（顺时针为正）时，重力对接触点的合力矩为零：
+
+$$
+M(q)\,g\left(L\sin\theta+c_x\right)+\frac{1}{2}m_l g L\sin\theta=0
+$$
+
+整理得到平衡角以及工作点处的髋关节静态力矩
+
+$$
+\sin\theta_{eq}=-\frac{M(q)\,c_x(q)}{\left(M(q)+\frac{1}{2}m_l\right)L},\qquad T_{p,eq}=M(q)\,g\,c_x(q)
+$$
+
+$c_z$ 与重力的力臂正交，只改变竖直方向的载荷，不进入俯仰力矩平衡，所以上式只用到 $c_x$。载荷越满，$c_x$ 越靠前，同一腿长下的平衡角和静态补偿都不再是常数。
+
+这两个量同时是离线模型的线性化中心：在每个 $(L,q)$ 采样点上，模型在 $(\theta_{eq},0,\varphi=0)$ 处求 $A$、$B$，再由 Riccati 方程解出该点的增益。静态补偿是否叠加到控制目标由编译开关决定，默认只作为线性化工作点使用。
+
+#### 增益拟合
+
+把每个采样点的增益写成腿长与余弹的函数，每一项取 8 项基函数：
+
+$$
+K_{ij}(L,q)=\sum_{k=0}^{3}a_{ij,k}L^k+q\sum_{k=0}^{3}b_{ij,k}L^k,\qquad
+\Phi(L,q)=\left[1,\ L,\ L^2,\ L^3,\ q,\ qL,\ qL^2,\ qL^3\right]^{T}
+$$
+
+即 $K_{ij}=\Phi^{T}c_{ij}$，系数由离线增益样本做最小二乘得到：
+
+$$
+c_{ij}=\Phi^{+}y_{ij}
+$$
+
+$K$ 是 2 行 6 列，行对应轮端力矩 $T_w$ 和髋关节力矩 $T_p$，列对应 6 个状态量，共 12 项、每项 8 个系数。$q$ 的一次项对应质量和质心随载荷线性变化，$L$ 取到三次是为了覆盖整个腿长行程上增益的弯曲。板上每个控制周期按当前腿长和余弹重算这 12 项，共 96 次乘加，不查表也不插值。
+
+状态机还会整档切换系数：正常平衡、自动跳跃判断和落地缓冲各有一组 8 项系数，切换时整表复制，拟合形式不变，见 [`Chassis_K_Profile_Update`](Application/ModuleLayer/Chassis.c#L1317) 和 [`Straight_Leg_Set_K_Profile`](Application/ParameterLayer/Straight_Instance.c#L95)。
+
+#### 运行时的调用顺序
+
+[`Chassis_Data_Update`](Application/ModuleLayer/Chassis.c#L842) 每周期先用裁判系统余弹更新载荷，再切换增益档，最后按当前腿长重算 $K$：
+
+- [`Straight_Leg_Body_Param_Update`](Application/SolvingLayer/Straight_Leg_Calc.c#L176) 更新载荷比例、机体质量和质心偏移。
+- [`Straight_Leg_Equilibrium_Update`](Application/SolvingLayer/Straight_Leg_Calc.c#L251) 按力矩平衡求平衡角和髋关节静态力矩。
+- [`K_Matrix_Fitting_Update`](Application/SolvingLayer/Straight_Leg_Calc.c#L414) 按 8 项基函数重算 12 项增益。
+
+载荷质量还进入支撑力的重力前馈，每条腿分到 $0.5\left(m_{all}+n\,m_p\right)$。基数取整车质量而不是机体质量，是实车调试后的取舍，见 [`Chassis_Link_Feedforward_Cal`](Application/ModuleLayer/Chassis.c#L5240)。
 
 ### 氮气弹簧前馈
 
