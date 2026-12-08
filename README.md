@@ -46,7 +46,7 @@
 设单发弹丸质量 $m_p$、满载数量 $N_{\max}$、当前余弹 $n$、空仓机体质量 $M_0$，归一化余弹与机体总质量为
 
 $$
-q=\min\left(1,\max\left(0,\frac{n}{N_{\max}}\right)\right),\qquad M(q)=M_0+n\,m_p
+q=\min\left(1,\max\left(0,\frac{n}{N_{\max}}\right)\right),\qquad M(q)=M_0+n\cdot m_p
 $$
 
 质心相对髋关节转轴的偏移在空仓与满仓两点之间按 $q$ 插值：纵向偏移 $c_x$ 向前为正，竖向偏移 $c_z$ 向上为正；
@@ -65,13 +65,13 @@ $$
 机体 pitch 参考为 0。取轮地接触点为矩心，接触力过矩心，不产生力矩。腿的等效质量 $m_l$ 按质心位于腿长中点处理。腿相对竖直方向前倾 $\theta$（顺时针为正）时，重力对接触点的合力矩为零：
 
 $$
-M(q)\,g\left(L\sin\theta+c_x\right)+\frac{1}{2}m_l g L\sin\theta=0
+M(q) g \left(L\sin\theta+c_x\right)+\frac{1}{2}m_l g L\sin\theta=0
 $$
 
 整理得到平衡角以及工作点处的髋关节静态力矩
 
 $$
-\sin\theta_{eq}=-\frac{M(q)\,c_x(q)}{\left(M(q)+\frac{1}{2}m_l\right)L},\qquad T_{p,eq}=M(q)\,g\,c_x(q)
+\sin\theta_{eq}=-\frac{M(q) c_x(q)}{\left(M(q)+\frac{1}{2}m_l\right)L},\qquad T_{p,eq}=M(q) g c_x(q)
 $$
 
 $c_z$ 与重力的力臂正交，只改变竖直方向的载荷，不进入俯仰力矩平衡，所以上式只用到 $c_x$。载荷越满时 $c_x$ 越靠前，同一腿长下的平衡角和静态补偿都不再是常数。
@@ -84,7 +84,7 @@ $c_z$ 与重力的力臂正交，只改变竖直方向的载荷，不进入俯�
 
 $$
 K_{ij}(L,q)=\sum_{k=0}^{3}a_{ij,k}L^k+q\sum_{k=0}^{3}b_{ij,k}L^k,\qquad
-\Phi(L,q)=\left[1,\ L,\ L^2,\ L^3,\ q,\ qL,\ qL^2,\ qL^3\right]^{T}
+\Phi(L,q)=\left[1, L, L^2, L^3, q, qL, qL^2, qL^3\right]^{T}
 $$
 
 即 $K_{ij}=\Phi^{T}c_{ij}$，系数由离线增益样本做最小二乘得到：
@@ -105,7 +105,7 @@ $K$ 是 2 行 6 列，行对应轮端力矩 $T_w$ 和髋关节力矩 $T_p$，列
 - [`Straight_Leg_Equilibrium_Update`](Application/SolvingLayer/Straight_Leg_Calc.c#L251) 按力矩平衡求平衡角和髋关节静态力矩。
 - [`K_Matrix_Fitting_Update`](Application/SolvingLayer/Straight_Leg_Calc.c#L414) 按 8 项基函数重算 12 项增益。
 
-载荷质量还进入支撑力的重力前馈，每条腿分到 $0.5\left(m_{all}+n\,m_p\right)$。基数取整车质量而不是机体质量，是实车调试后的取舍，见 [`Chassis_Link_Feedforward_Cal`](Application/ModuleLayer/Chassis.c#L5240)。
+载荷质量还进入支撑力的重力前馈，每条腿分到 $0.5\left(m_{all}+n\cdot m_p\right)$。基数取整车质量而不是机体质量，是实车调试后的取舍，见 [`Chassis_Link_Feedforward_Cal`](Application/ModuleLayer/Chassis.c#L5240)。
 
 ### 氮气弹簧前馈
 
