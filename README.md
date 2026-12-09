@@ -1,6 +1,6 @@
 # 轮腿英雄底盘电控
 
-深圳大学 RobotPilots 战队 RoboMaster 轮腿英雄。**我在 2026 年 5 月底至 2026 年 8 月初负责轮腿英雄电控。** 底盘代码从队内轮腿步兵迁移过来。跳跃、上台阶沿用原有框架，我改了参数和状态机。我独立完成了 LQR 的英雄平台适配，包括弹丸载荷变化下的质心拟合，也独立写了滚转与高度 MPC。实车调试和验证由我负责。
+深圳大学 RobotPilots 战队 RoboMaster 轮腿英雄。**我在 2026 年 5 月底至 2026 年 8 月初负责轮腿英雄电控。** 底盘代码从队内轮腿步兵迁移过来。跳跃、上台阶沿用原有框架，我改了参数和状态机。我独立完成了 LQR 的英雄平台适配，包括弹丸载荷变化下的质心拟合，也独立写了 roll 与高度 MPC。实车调试和验证由我负责。
 
 ## 实车演示
 
@@ -18,7 +18,7 @@
 
 图中时间从各段视频开头计。频闪图按场地标线做了近似对齐。
 
-两段实车演示均关闭滚转与高度 MPC。MPC 代码已实现，实车效果没有达到预期。
+两段实车演示均关闭 roll 与高度 MPC。MPC 代码已实现，实车效果没有达到预期。
 
 ## 工程
 
@@ -29,13 +29,13 @@
 - [`Chassis.c`](Application/ModuleLayer/Chassis.c) 处理控制模式、跳跃和台阶状态机。
 - [`Straight_Leg_Calc.c`](Application/SolvingLayer/Straight_Leg_Calc.c) 计算 LQR 的轮扭矩和虚拟腿力矩，按腿长和弹丸余量求增益，见[质心与载荷拟合](#质心与载荷拟合)。[`Straight_Instance.c`](Application/ParameterLayer/Straight_Instance.c) 切换增益档，[`Link_Calc.c`](Application/SolvingLayer/Link_Calc.c) 将虚拟腿力矩和支撑力换算成关节扭矩。
 - [`LaserRanging_kalman.c`](Application/DeviceLayer/LaserRanging_kalman.c) 用左右测距和车速做线性 KF，给自动跳跃提供距离估计。姿态 EKF 在原 IMU 模块里。
-- [`Chassis_Roll_Height_MPC.c`](Application/SolvingLayer/Chassis_Roll_Height_MPC.c) 是默认关闭的支撑力求解器，见[滚转与腿长 MPC](#滚转与腿长-mpc)。启用且结果有效时，MPC 替代滚转和腿长的 PID 反馈，沿用同一套前馈与 VMC。
+- [`Chassis_Roll_Height_MPC.c`](Application/SolvingLayer/Chassis_Roll_Height_MPC.c) 是默认关闭的支撑力求解器，见[roll 与腿长 MPC](#roll-与腿长-mpc)。启用且结果有效时，MPC 替代 roll 和腿长的 PID 反馈，沿用同一套前馈与 VMC。
 
 ### 底盘控制闭环
 
 [![底盘控制闭环](assets/closed-loop.svg)](assets/closed-loop.svg)
 
-转向反馈修正轮扭矩，双腿同步修正虚拟腿力矩。LQR 的增益随腿长 $L$、归一化弹丸余量 $q$ 和当前增益档 $m$ 调整。图中采用默认 PID 路径。滚转 PID 修正左右腿长参考，腿长和腿速两级 PID 产生轴向力。常用接地分支中，轴向力还加上重力、侧向惯性和弹簧前馈，再与虚拟腿力矩一起送入 VMC。模式和离地状态会改变力矩分配及前馈叠加。
+转向反馈修正轮扭矩，双腿同步修正虚拟腿力矩。LQR 的增益随腿长 $L$、归一化弹丸余量 $q$ 和当前增益档 $m$ 调整。图中采用默认 PID 路径。roll PID 修正左右腿长参考，腿长和腿速两级 PID 产生轴向力。常用接地分支中，轴向力还加上重力、侧向惯性和弹簧前馈，再与虚拟腿力矩一起送入 VMC。模式和离地状态会改变力矩分配及前馈叠加。
 
 ### 质心与载荷拟合
 
@@ -107,11 +107,11 @@ $K$ 是 2 行 6 列，行对应轮端力矩 $T_w$ 和髋关节力矩 $T_p$，列
 
 载荷质量还进入支撑力的重力前馈，每条腿分到 $0.5\left(m_{all}+n\cdot m_p\right)$。基数取整车质量而不是机体质量，是实车调试后的取舍，见 [`Chassis_Link_Feedforward_Cal`](Application/ModuleLayer/Chassis.c#L5240)。
 
-### 滚转与腿长 MPC
+### roll 与腿长 MPC
 
-滚转和腿长的默认反馈是两路 PID。roll PID 比较 roll 与目标，输出按腿方向系数叠加到左右腿长目标上，形成差动；腿长目标经位置环（带积分分离）转成速度目标，再由速度环转成沿腿方向的力。这个力与重力、侧向惯性和氮气弹簧前馈相加，才构成两条腿的轴向支撑力 `F_bl`。
+roll 和腿长的默认反馈是两路 PID。roll PID 比较 roll 角与目标，输出按腿方向系数叠加到左右腿长目标上，形成差动；腿长目标经位置环（带积分分离）转成速度目标，再由速度环转成沿腿方向的力。这个力与重力、侧向惯性和氮气弹簧前馈相加，才构成两条腿的轴向支撑力 `F_bl`。
 
-滚转与高度 MPC 是替换这两路反馈的可选分支，默认关闭（`ROLL_HEIGHT_MPC_ENABLE = 0`）。它不经过腿长目标，直接解出左右腿的支撑力。状态取平均腿长、差动腿长、roll 以及它们的变化率，输入取同向力和差动力：
+roll 与高度 MPC 是替换这两路反馈的可选分支，默认关闭（`ROLL_HEIGHT_MPC_ENABLE = 0`）。它不经过腿长目标，直接解出左右腿的支撑力。状态取平均腿长、差动腿长、roll 以及它们的变化率，输入取同向力和差动力：
 
 $$
 h=\frac{l_L+l_R}{2},\qquad \delta=\frac{l_L-l_R}{2},\qquad u_c=\frac{F_L+F_R}{2},\qquad u_d=\frac{F_L-F_R}{2}
