@@ -4,6 +4,27 @@
 
 ## 实车演示
 
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="assets/media/jump/demo.gif" width="430" alt="跳上 300 mm 高台"></td>
+    <td align="center" width="50%"><img src="assets/media/stair/demo.gif" width="430" alt="连续上两级台阶"></td>
+  </tr>
+  <tr>
+    <td align="center"><strong>跳上 300 mm 高台</strong></td>
+    <td align="center"><strong>连续上两级台阶</strong></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="assets/media/ramp/demo.gif" width="430" alt="飞坡"></td>
+    <td align="center" width="50%"><img src="assets/media/slope43/demo.gif" width="430" alt="跳上 43° 坡并下 100 mm 台阶"></td>
+  </tr>
+  <tr>
+    <td align="center"><strong>飞坡</strong></td>
+    <td align="center"><strong>跳上 43° 坡、下 100 mm 台阶</strong></td>
+  </tr>
+</table>
+
+GIF 由实拍视频剪出，只保留动作区间（宽 560 px、10 fps）；完整长度的视频见各小节末尾的 MP4。
+
 ### 跳跃
 
 ![跳跃频闪合成：接近、越过平台边缘、进入平台](assets/media/jump/strobe.jpg)
@@ -16,9 +37,21 @@
 
 [上台阶视频（MP4）](assets/media/stair/demo.mp4)
 
-图中时间从各段视频开头计。频闪图按场地标线做了近似对齐。
+频闪图与分帧图的时间从各段视频开头计，按场地标线做了近似对齐。
 
-两段实车演示均关闭 roll 与高度 MPC。MPC 代码已实现，实车效果没有达到预期。
+### 飞坡
+
+[飞坡视频（MP4）](assets/media/ramp/demo.mp4)
+
+从斜面顶端冲出后腾空，落地后继续行驶。
+
+### 跳 43° 坡、下 100 mm 台阶
+
+[43° 坡与下台阶视频（MP4）](assets/media/slope43/demo.mp4)
+
+跳上 43° 斜面，沿坡面行驶到顶端，再下 100 mm 台阶。
+
+跳跃与上两级台阶两段演示均关闭 roll 与高度 MPC。MPC 代码已实现，实车效果没有达到预期。
 
 ## 工程
 
