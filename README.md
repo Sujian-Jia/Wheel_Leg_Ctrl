@@ -29,7 +29,7 @@
 - [`Chassis.c`](Application/ModuleLayer/Chassis.c) 处理控制模式、跳跃和台阶状态机。
 - [`Straight_Leg_Calc.c`](Application/SolvingLayer/Straight_Leg_Calc.c) 计算 LQR 的轮扭矩和虚拟腿力矩，按腿长和弹丸余量求增益，见[质心与载荷拟合](#质心与载荷拟合)。[`Straight_Instance.c`](Application/ParameterLayer/Straight_Instance.c) 切换增益档，[`Link_Calc.c`](Application/SolvingLayer/Link_Calc.c) 将虚拟腿力矩和支撑力换算成关节扭矩。
 - [`LaserRanging_kalman.c`](Application/DeviceLayer/LaserRanging_kalman.c) 用左右测距和车速做线性 KF，给自动跳跃提供距离估计。姿态 EKF 在原 IMU 模块里。
-- [`Chassis_Roll_Height_MPC.c`](Application/SolvingLayer/Chassis_Roll_Height_MPC.c) 是默认关闭的支撑力求解器。启用且结果有效时，MPC 替代滚转和腿长的 PID 反馈，沿用同一套前馈与 VMC。
+- [`Chassis_Roll_Height_MPC.c`](Application/SolvingLayer/Chassis_Roll_Height_MPC.c) 是默认关闭的支撑力求解器，见[滚转与腿长 MPC](#滚转与腿长-mpc)。启用且结果有效时，MPC 替代滚转和腿长的 PID 反馈，沿用同一套前馈与 VMC。
 
 ### 底盘控制闭环
 
@@ -41,7 +41,7 @@
 
 弹丸装载量变化会同时改变机体质量和质心位置，而 LQR 的增益与静态平衡点都按「机体质量集中在质心」建模。载荷比例因此和腿长一样，成为需要显式调度的变量。
 
-[![质心与载荷拟合：静态平衡受力图，以及从离线增益样本到板上八项拟合的流程](assets/centroid-fit.svg)](assets/centroid-fit.svg)
+[![质心与载荷拟合：静态平衡受力图，以及增益拟合从离线采样到板上求值的流程](assets/centroid-fit.svg)](assets/centroid-fit.svg)
 
 设单发弹丸质量 $m_p$、满载数量 $N_{\max}$、当前余弹 $n$、空仓机体质量 $M_0$，归一化余弹与机体总质量为
 
@@ -76,7 +76,7 @@ $$
 
 $c_z$ 与重力的力臂正交，只改变竖直方向的载荷，不进入俯仰力矩平衡，所以上式只用到 $c_x$。同一腿长下 $c_x$ 随 $q$ 变化，平衡角和静态补偿都不再是常数。
 
-这两个量同时是离线模型的线性化中心：在每个 $(L,q)$ 采样点上，模型在 $(\theta_{eq},0,\varphi=0)$ 处求状态矩阵 $A$ 和输入矩阵 $B$，再由 Riccati 方程解出该点的增益。静态补偿是否叠加到控制目标由编译开关决定，默认只作为线性化工作点使用。
+这两个量同时是离线模型的线性化中心：在每个 $(L,q)$ 采样点上，模型在 $(\theta_{eq},0,\theta_b=0)$ 处求状态矩阵 $A$ 和输入矩阵 $B$，再由 Riccati 方程解出该点的增益。静态补偿是否叠加到控制目标由编译开关决定，默认只作为线性化工作点使用。
 
 #### 增益拟合
 
@@ -106,6 +106,40 @@ $K$ 是 2 行 6 列，行对应轮端力矩 $T_w$ 和髋关节力矩 $T_p$，列
 - [`K_Matrix_Fitting_Update`](Application/SolvingLayer/Straight_Leg_Calc.c#L414) 按 8 项基函数重算 12 项增益。
 
 载荷质量还进入支撑力的重力前馈，每条腿分到 $0.5\left(m_{all}+n\cdot m_p\right)$。基数取整车质量而不是机体质量，是实车调试后的取舍，见 [`Chassis_Link_Feedforward_Cal`](Application/ModuleLayer/Chassis.c#L5240)。
+
+### 滚转与腿长 MPC
+
+滚转和腿长的默认反馈是两路 PID。roll PID 比较 roll 与目标，输出按腿方向系数叠加到左右腿长目标上，形成差动；腿长目标经位置环（带积分分离）转成速度目标，再由速度环转成沿腿方向的力。这个力与重力、侧向惯性和氮气弹簧前馈相加，才构成两条腿的轴向支撑力 `F_bl`。
+
+滚转与高度 MPC 是替换这两路反馈的可选分支，默认关闭（`ROLL_HEIGHT_MPC_ENABLE = 0`）。它不经过腿长目标，直接解出左右腿的支撑力。状态取平均腿长、差动腿长、roll 以及它们的变化率，输入取同向力和差动力：
+
+$$
+h=\frac{l_L+l_R}{2},\qquad \delta=\frac{l_L-l_R}{2},\qquad u_c=\frac{F_L+F_R}{2},\qquad u_d=\frac{F_L-F_R}{2}
+$$
+
+三个通道各自是一个带阻尼的二阶环节：
+
+$$
+\begin{aligned}
+\ddot{h}&=\frac{2}{M}u_c-d_h\dot{h}\\
+\ddot{\varphi}&=\frac{2r}{I_{xx}}u_d-d_\varphi\dot{\varphi}\\
+\ddot{\delta}&=k_\delta u_d-d_\delta\dot{\delta}
+\end{aligned}
+$$
+
+这里的 $M$ 是整车支撑质量，半轮距 $r$ 与绕车体纵轴的转动惯量 $I_{xx}$ 由车体参数给定。离散化前先按各自的量程把状态和输入归一化，让 $Q$ 与 $R$ 落在同一数量级。代价函数在 $N$ 步预测上累加状态、输入和输入变化率，末端再补一个终端项：
+
+$$
+J=\sum_{k=0}^{N-1}\left(x_k^{T}Qx_k+\left(u_k-u_{ref}\right)^{T}R\left(u_k-u_{ref}\right)+\Delta u_k^{T}R_d\Delta u_k\right)+x_N^{T}Q_fx_N
+$$
+
+腿长的上下限不写成硬约束，而是在逼近边界时加二次罚函数，避免接触冲击时无解；力上限和每步坡度在迭代中投影处理，单腿反馈力上限在输出前按比例缩放。
+
+求解器是带回溯线搜索的投影梯度法：以上一拍解平移后的序列作初值，每步沿代价梯度走一步再投影回约束集，代价不降就折半步长。预测步数最多 20 步，并按 `call_divider` 降频调用，两次求解之间保持上一拍的力。
+
+MPC 有效时写入与 PID 相同的 `force->F`，并把 `F_roll` 清零，前馈和 VMC 完全不变；输入非有限、求解失败或未使能时返回无效，调用方退回 PID。roll 角速度优先用 IMU 测量，符号按姿态模块「左倾为正」的约定取反，没有测量时用差分加低通。
+
+这一段仍是原型：使能条件直接返回 1，模式、接地和卡滞判断留在注释里；roll 转动惯量是临时估计；pitch 角速度到差动力的前馈系数为 0，等串轴辨识后再改。实车上 MPC 没有调到优于 PID 的效果，两段演示都关掉了它。
 
 ### 氮气弹簧前馈
 
