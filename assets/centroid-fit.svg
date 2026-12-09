@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 640" role="img" aria-labelledby="title desc">
   <title id="title">Payload center of mass and gain schedule</title>
-  <desc id="desc">Panel (a): side view of the wheel-legged Hero at static equilibrium. The body weight acts at the payload dependent center of mass, the leg weight acts at half leg length, and the leg leans back by the equilibrium angle so that the combined center of mass projects onto the wheel contact. The hip carries the static torque. Panel (b): the offline to on-board chain. Sample the envelope of leg length and payload ratio, linearize at the equilibrium point, solve the Riccati equation, fit eight coefficients per gain entry, and evaluate the fit in the controller.</desc>
+  <desc id="desc">Panel (a): side view of the wheel-legged Hero at static equilibrium. The body weight acts at the payload dependent center of mass, the leg weight acts at half leg length, and the leg leans back by the equilibrium angle so that the combined center of mass projects onto the wheel contact. The hip carries the static torque. Panel (b): the offline to on-board chain. Sample the envelope of leg length and payload ratio, linearise at the equilibrium point, solve the Riccati equation, fit eight coefficients per gain entry, and evaluate the fit in the controller.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 8 8" refX="7.6" refY="4" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#111"/></marker>
     <marker id="tick" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="4.6" markerHeight="4.6" orient="auto"><path d="M3 0H5V8H3Z" fill="#111"/></marker>
@@ -9,7 +9,6 @@
       .wire{fill:none;stroke:#111;stroke-width:1.6;stroke-linejoin:miter;marker-end:url(#arrow)}
       .dash{fill:none;stroke:#111;stroke-width:1;stroke-dasharray:5 4}
       .dim{fill:none;stroke:#111;stroke-width:0.9;marker-start:url(#tick);marker-end:url(#tick)}
-      .lead{fill:none;stroke:#111;stroke-width:0.9;stroke-dasharray:4 3}
       text{fill:#111;font:16px 'Times New Roman',serif}
       .head{font:18px Arial,sans-serif}
       .sans{font:15px Arial,sans-serif}
@@ -54,12 +53,10 @@
     <path class="dim" d="M165 186H215"/>
     <text class="mid small" x="190" y="180"><tspan class="sym">c</tspan><tspan class="sub">x</tspan>(<tspan class="sym">q</tspan>)</text>
 
-    <path class="lead" d="M215 162V204"/>
-    <path class="wire" d="M215 204V292"/>
+    <path class="wire" d="M215 162V292"/>
     <text x="223" y="268"><tspan class="sym">M</tspan>(<tspan class="sym">q</tspan>)<tspan class="sym"> g</tspan></text>
 
-    <path class="lead" d="M200 377V392"/>
-    <path class="wire" d="M200 392V430"/>
+    <path class="wire" d="M200 377V438"/>
     <text x="192" y="412" text-anchor="end"><tspan class="sym">m</tspan><tspan class="sub">l</tspan><tspan class="sym"> g</tspan></text>
 
     <path d="M165 206A22 22 0 0 1 187 228" fill="none" stroke="#111" stroke-width="1.5" marker-end="url(#arrow)"/>
@@ -77,8 +74,6 @@
     </g>
     <text x="245" y="336"><tspan class="sym">c</tspan><tspan class="sub">g</tspan></text>
 
-    <text class="tiny" x="280" y="106"><tspan class="sym">φ</tspan> = 0</text>
-    <text class="mid tiny" x="235" y="584">contact</text>
 
     <text class="mid small" x="260" y="614"><tspan class="sym">ΣM</tspan><tspan class="sub">contact</tspan> = 0 &#8658; <tspan class="sym">M g</tspan>(<tspan class="sym">L</tspan> sin<tspan class="sym">θ</tspan><tspan class="sub">eq</tspan> + <tspan class="sym">c</tspan><tspan class="sub">x</tspan>) + ½<tspan class="sym">m</tspan><tspan class="sub">l</tspan><tspan class="sym"> g L</tspan> sin<tspan class="sym">θ</tspan><tspan class="sub">eq</tspan> = 0</text>
   </g>
@@ -95,7 +90,7 @@
 
     <rect class="box" x="560" y="160" width="440" height="68"/>
     <text class="sans mid" x="780" y="186">2  Linearise at the equilibrium point</text>
-    <text class="mid small" x="780" y="210"><tspan class="sym">A</tspan>, <tspan class="sym">B</tspan> at (<tspan class="sym">θ</tspan><tspan class="sub">eq</tspan>, 0, <tspan class="sym">φ</tspan> = 0) from <tspan class="sym">M</tspan>, <tspan class="sym">c</tspan><tspan class="sub">x</tspan></text>
+    <text class="mid small" x="780" y="210"><tspan class="sym">A</tspan>, <tspan class="sym">B</tspan> at (<tspan class="sym">θ</tspan><tspan class="sub">eq</tspan>, 0, <tspan class="sym">θ</tspan><tspan class="sub">b</tspan> = 0) from <tspan class="sym">M</tspan>, <tspan class="sym">c</tspan><tspan class="sub">x</tspan></text>
 
     <path class="wire" d="M780 228V256"/>
 
